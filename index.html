@@ -91,7 +91,7 @@
 
   <!-- Public landing -->
   <main class="container" id="publicLanding">
-    <section class="card">
+    <section id="publicLandingCard" class="card">
       <h1>리뷰로 시작해 브랜드를 확산시키는 프로젝트</h1>
       <p>WAY PROJECT는 리뷰 마케팅을 중심으로 브랜드의 신뢰를 설계하는 마케팅 전문 실행사입니다.</p>
       <p>온라인 시장에서 제품의 첫인상은 곧 리뷰로 결정됩니다.</p>
@@ -273,6 +273,7 @@
     const ADMIN_PASS = "vendor0830";
     const adminWrap = document.getElementById("adminWrap");
     const publicLanding = document.getElementById("publicLanding");
+    const publicLandingCard = document.getElementById("publicLandingCard");
     const adminTrigger = document.getElementById("adminTrigger");
     const mainTrigger = document.getElementById("mainTrigger");
 
@@ -315,6 +316,7 @@
       sessionStorage.removeItem("wp_is_admin");
       adminWrap.style.display = "none";
       requestForm?.classList.add("hidden");
+      publicLandingCard?.classList.remove("hidden");
       publicLanding.classList.remove("hidden");
       window.scrollTo({top:0,behavior:"smooth"});
     }
@@ -332,7 +334,7 @@
     pwInput.addEventListener("keydown", e=>{ if(e.key==="Enter") handleOK(); });
 
     // SPA: Request Form navigation
-    function goRequestForm(){ publicLanding.classList.add("hidden"); requestForm.classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
+    function goRequestForm(){ publicLandingCard?.classList.add("hidden"); requestForm.classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
     openRequestFormBtn?.addEventListener("click", e=>{ e.preventDefault(); goRequestForm(); });
     rfBack?.addEventListener("click", ()=>{ goMain(); });
 
