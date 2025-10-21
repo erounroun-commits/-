@@ -135,7 +135,7 @@
 
       <div class="divider"></div>
 
-      <form class="form" id="rfForm" onsubmit="return false">
+      <form class="form" id="rfForm">
         <!-- 업체명 + ID 조회 -->
         <div class="row">
           <label class="q">■ 업체명</label>
@@ -208,7 +208,7 @@
 
 
         <div class="right">
-          <button type="submit" class="btn" id="rfSubmit">임시 저장</button>
+          <button type="submit" class="btn" id="rfSubmit">제출하기</button>
         </div>
       </form>
     </section>
@@ -255,6 +255,18 @@
           <p style="margin-top:10px">신규요청건, VENDOR LIST, 월별 정산 등 세부 화면은 이후 단계에서 연결합니다.</p>
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- Detail modal for full text copy -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal">
+      <h2 id="detailTitle">전문 보기</h2>
+      <textarea id="detailText" class="input" style="min-height:260px" readonly></textarea>
+      <div class="actions">
+        <button class="btn ghost" id="detailClose" type="button">닫기</button>
+        <button class="btn" id="detailCopy" type="button">복사</button>
+      </div>
     </div>
   </div>
 
@@ -374,6 +386,147 @@
       idOutput.textContent = code ? code : "ID 미발급";
     });
 
+    // Submission storage and rendering helpers
+    function loadSubs(){
+      try { return JSON.parse(localStorage.getItem("wp_submissions")||"[]"); } catch(e){ return []; }
+    }
+    function saveSubs(arr){ localStorage.setItem("wp_submissions", JSON.stringify(arr)); }
+    function getNextNo(){ const n = parseInt(localStorage.getItem("wp_next_no")||"1",10); localStorage.setItem("wp_next_no", String(n+1)); return n; }
+    function pad(n){ return String(n).padStart(2,"0"); }
+    function formatDateTime(ts){ const d=new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+    function escapeHtml(s){ return (s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+    function escapeAttr(s){ return escapeHtml(s); }
+    function buildDetailText(r){
+      return [
+        "【WAYX임반장 작업 요청서】",
+        `제출번호: ${r.no}`,
+        `제출시간: ${formatDateTime(r.submittedAt)}`,
+        `업체코드: ${r.companyCode}`,
+        `업체명: ${r.companyName}`,
+        `사업자 번호: ${r.bizNo}`,
+        `카톡 or 번호: ${r.contact}`,
+        `진행할 제품 URL: ${r.productUrl}`,
+        `구매 검색 할 키워드: ${r.keywords}`,
+        `총 진행건수 / 일 진행건수: ${r.totalCnt} / ${r.dailyCnt}`,
+        `옵션별 리뷰 종류:`,
+        `${r.optPlan}`,
+        `제품 실제 배송 여부: ${r.ship}`,
+        `상품값 입금 대행: ${r.prepay}`,
+        `택배 대행 여부: ${r.courier}`,
+        `작업비/택배비 계산서: ${r.billWork}`,
+        `상품금액 계산서: ${r.billProd}`,
+      ].join("\n");
+    }
+
+    function showReqList(isAccepted){
+      const rows = loadSubs().filter(r=> (!!r.accepted) === (!!isAccepted));
+      const title = isAccepted ? "접수 완료건" : "신규요청건";
+      let html = `<h2 style="margin:0 0 8px;color:var(--brand)">${title}</h2>`;
+      html += '<div class="scroll-x"><table class="admin-table">';
+      html += '<thead><tr>'+
+        '<th class="nowrap">no.</th>'+
+        '<th class="nowrap">제출시간</th>'+
+        '<th class="nowrap">업체코드</th>'+
+        '<th>업체명</th>'+
+        '<th class="nowrap">사업자 번호</th>'+
+        '<th class="nowrap">카톡 or 번호</th>'+
+        '<th>진행할 제품 URL</th>'+
+        '<th>구매 검색 할 키워드</th>'+
+        '<th class="nowrap">총/일</th>'+
+        '<th>옵션별 리뷰 종류</th>'+
+        '<th class="nowrap">제품 배송</th>'+
+        '<th class="nowrap">입금 대행</th>'+
+        '<th class="nowrap">택배 대행</th>'+
+        '<th class="nowrap">작업비/택배비 계산서</th>'+
+        '<th class="nowrap">상품금액 계산서</th>'+
+        (isAccepted ? '<th class="nowrap">접수 시간</th>' : '<th class="nowrap">접수 여부</th>')+
+        '<th class="nowrap">전문 보기</th>'+
+      '</tr></thead><tbody>';
+      if(rows.length===0){
+        html += '<tr><td colspan="17" style="text-align:center;color:#6a7a89">표시할 데이터가 없습니다.</td></tr>';
+      } else {
+        for(const r of rows){
+          html += `<tr data-no="${r.no}">`+
+            `<td class="nowrap">${r.no}</td>`+
+            `<td class="nowrap">${formatDateTime(r.submittedAt)}</td>`+
+            `<td class="nowrap">${escapeHtml(r.companyCode)}</td>`+
+            `<td>${escapeHtml(r.companyName)}</td>`+
+            `<td class="nowrap">${escapeHtml(r.bizNo)}</td>`+
+            `<td class="nowrap">${escapeHtml(r.contact)}</td>`+
+            `<td><a href="${escapeAttr(r.productUrl)}" target="_blank" rel="noopener">${escapeHtml(r.productUrl)}</a></td>`+
+            `<td>${escapeHtml(r.keywords)}</td>`+
+            `<td class="nowrap">${r.totalCnt} / ${r.dailyCnt}</td>`+
+            `<td><pre style="white-space:pre-wrap;margin:0">${escapeHtml(r.optPlan)}</pre></td>`+
+            `<td class="nowrap">${escapeHtml(r.ship)}</td>`+
+            `<td class="nowrap">${escapeHtml(r.prepay)}</td>`+
+            `<td class="nowrap">${escapeHtml(r.courier)}</td>`+
+            `<td class="nowrap">${escapeHtml(r.billWork)}</td>`+
+            `<td class="nowrap">${escapeHtml(r.billProd)}</td>`+
+            (isAccepted ?
+              `<td class="nowrap">${r.acceptedAt?formatDateTime(r.acceptedAt):""}</td>` :
+              `<td class="nowrap" style="text-align:center"><input type="checkbox" class="accept-toggle" data-no="${r.no}" ${r.accepted?"checked":""}></td>`
+            )+
+            `<td class="nowrap"><button class="btn ghost view-detail" data-no="${r.no}" type="button">전문 보기</button></td>`+
+          `</tr>`;
+        }
+      }
+      html += '</tbody></table></div>';
+      main.innerHTML = html;
+    }
+
+    // Handle form submission (제출하기)
+    const rfForm = document.getElementById("rfForm");
+    rfForm?.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      if(!(rfForm instanceof HTMLFormElement)) return;
+      if(!rfForm.checkValidity()){ rfForm.reportValidity(); return; }
+      const companyName = companyNameInput?.value.trim()||"";
+      const companyCode = stableIdForName(companyName)||"";
+      if(idOutput) idOutput.textContent = companyCode || "ID 미발급";
+
+      const rec = {
+        no: getNextNo(),
+        submittedAt: Date.now(),
+        companyCode,
+        companyName,
+        bizNo: document.getElementById("bizNo")?.value.trim()||"",
+        contact: document.getElementById("contact")?.value.trim()||"",
+        productUrl: document.getElementById("productUrl")?.value.trim()||"",
+        keywords: document.getElementById("keywords")?.value.trim()||"",
+        totalCnt: parseInt(document.getElementById("totalCnt")?.value||"0",10),
+        dailyCnt: parseInt(document.getElementById("dailyCnt")?.value||"0",10),
+        optPlan: document.getElementById("optPlan")?.value.trim()||"",
+        ship: (document.querySelector('input[name="ship"]:checked')?.value||""),
+        prepay: (document.querySelector('input[name="prepay"]:checked')?.value||""),
+        courier: (document.querySelector('input[name="courier"]:checked')?.value||""),
+        billWork: (document.querySelector('input[name="billWork"]:checked')?.value||""),
+        billProd: (document.querySelector('input[name="billProd"]:checked')?.value||""),
+        accepted: false,
+        acceptedAt: null
+      };
+      const arr = loadSubs();
+      arr.unshift(rec);
+      saveSubs(arr);
+      alert("제출되었습니다. 관리자 화면 > 작업요청서 관리 > 신규요청건에서 확인하세요.");
+      rfForm.reset();
+      if(idOutput) idOutput.textContent = "ID 미발급";
+      if(sessionStorage.getItem("wp_is_admin")==="1"){ goAdmin(); showReqList(false); }
+    });
+
+    // Detail modal interactions
+    const detailModal = document.getElementById("detailModal");
+    const detailText = document.getElementById("detailText");
+    const detailClose = document.getElementById("detailClose");
+    const detailCopy = document.getElementById("detailCopy");
+    function openDetail(text){ if(detailText){ detailText.value = text; } if(detailModal){ detailModal.style.display = "flex"; } }
+    function closeDetail(){ if(detailModal){ detailModal.style.display = "none"; } }
+    detailClose?.addEventListener("click", closeDetail);
+    detailCopy?.addEventListener("click", async ()=>{
+      try{ await navigator.clipboard.writeText(detailText?.value||""); detailCopy.textContent = "복사됨"; setTimeout(()=>{ if(detailCopy) detailCopy.textContent = "복사"; }, 1200); }
+      catch(e){ if(detailText){ detailText.select(); document.execCommand('copy'); } }
+    });
+    detailModal?.addEventListener('click', (e)=>{ if(e.target===detailModal) closeDetail(); });
+
     // Nav content placeholder
     const main = document.getElementById("adminMain");
     document.querySelectorAll("[data-section]").forEach(a=>{
@@ -381,6 +534,8 @@
         e.preventDefault();
         const target = e.currentTarget.getAttribute("data-section");
         if(target === "home"){ showAdminHome(); return; }
+        if(target === "req-new"){ showReqList(false); return; }
+        if(target === "req-accepted"){ showReqList(true); return; }
         const titles = {
           "req":"작업요청서 관리",
           "req-new":"신규요청건",
@@ -396,6 +551,33 @@
           <p style="margin:0 0 16px;color:#4b5b6b">이 화면은 이후 단계에서 데이터와 연결됩니다.</p>
           <div class="empty-state"><div class="badge">플레이스홀더</div><p style="margin-top:10px">구조만 먼저 세팅했습니다.</p></div>`;
       });
+    });
+
+    // Accept toggle + view detail (event delegation)
+    main.addEventListener('change', e=>{
+      const t = e.target;
+      if(t && t.classList && t.classList.contains('accept-toggle')){
+        const no = parseInt(t.getAttribute('data-no')||'0',10);
+        const arr = loadSubs();
+        const rec = arr.find(r=> r.no===no);
+        if(rec){
+          const checked = t.checked;
+          rec.accepted = checked;
+          rec.acceptedAt = checked ? Date.now() : null;
+          saveSubs(arr);
+          // Refresh current view; if it moved, it will vanish from list
+          const isAcceptedView = main.querySelector('thead th:nth-child(16)')?.textContent?.includes('접수 시간');
+          showReqList(!!isAcceptedView);
+        }
+      }
+    });
+    main.addEventListener('click', e=>{
+      const btn = e.target && e.target.closest && e.target.closest('.view-detail');
+      if(btn){
+        const no = parseInt(btn.getAttribute('data-no')||'0',10);
+        const rec = loadSubs().find(r=> r.no===no);
+        if(rec){ openDetail(buildDetailText(rec)); }
+      }
     });
 
     if(sessionStorage.getItem("wp_is_admin")==="1"){ goAdmin(); }
