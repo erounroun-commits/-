@@ -116,13 +116,21 @@
     <!-- Request Form (SPA) -->
     <section id="requestForm" class="card hidden" aria-labelledby="rfTitle">
       <div class="right"><button class="btn ghost" id="rfBack" type="button">← 메인으로</button></div>
-      <h2 id="rfTitle" style="margin:0 0 8px;color:var(--brand)">작업요청서</h2>
+      <h2 id="rfTitle" style="margin:0 0 8px;color:var(--brand)">WAYX임반장 작업 요청서</h2>
       <p class="muted" style="margin:0 0 14px">간단히 작성해 주시면 진행 담당자가 확인 후 안내드립니다.</p>
 
       <!-- 상단 인삿말/소개 -->
       <div class="empty-state" style="text-align:left">
-        <span class="badge note">안내</span>
-        <p style="margin:10px 0 0">안녕하세요 WAY PROJECT 입니다. 아래 항목을 작성해 주시면 일정과 단가를 빠르게 안내드리겠습니다.</p>
+        <p style="margin:0 0 8px">리뷰로 시작해 브랜드를 확산시키는 프로젝트. 웨이프로젝트입니다.</p>
+        <p style="margin:0 0 8px">작업 의뢰해 주셔서 진심으로 감사드립니다.</p>
+        <p style="margin:0 0 12px">아래 내용으로 안내사항 및 작업 요청서를 전달드리오니 확인 후 작성 부탁드립니다</p>
+        <strong>작업 요청서 작성시 유의사항</strong>
+        <ol style="margin:8px 0 0 18px">
+          <li>제품별로 작성해주세요</li>
+          <li>리뷰는 안내사항 내용대로, 기간안에 자율로 작성되기때문에 리뷰가 한꺼번에 몰아서 작성되진 않습니다.</li>
+          <li>주말/공휴일 작업 희망건은 전일(평일) 18시까진 신청 해주시면 진행 가능하십니다.(건당 추가금 1,000 발생)</li>
+          <li>평일 오후 3시 이전 요청서가 접수되어야 당일 진행가능합니다.(이후 접수 및 주말 접수는 다음 평일에 진행)</li>
+        </ol>
       </div>
 
       <div class="divider"></div>
@@ -138,42 +146,43 @@
               <span class="kbd" id="idOutput">ID 미발급</span>
             </div>
           </div>
+          <span class="hint">업체명 입력 후 ID 조회를 필수로 눌러주세요.</span>
         </div>
 
         <div class="row">
           <label class="q">■ 사업자 번호</label>
-          <input id="bizNo" class="input" type="text" placeholder="예: 123-45-67890">
+          <input id="bizNo" class="input" type="text" placeholder="예: 123-45-67890" required>
         </div>
 
         <div class="row">
           <label class="q">■ 카톡 or 번호</label>
           <span class="hint">카카오톡 아이디, 혹은 전화번호로 카카오톡 친구 추가를 위해 꼭 카카오톡 설정을 변경해주세요!</span>
-          <input id="contact" class="input" type="text" placeholder="예: @wayproject 또는 010-1234-5678">
+          <input id="contact" class="input" type="text" placeholder="예: @wayproject 또는 010-1234-5678" required>
         </div>
 
         <div class="row">
           <label class="q">■ 진행할 제품 URL</label>
-          <input id="productUrl" class="input" type="url" placeholder="상품 상세 페이지 주소">
+          <input id="productUrl" class="input" type="url" placeholder="상품 상세 페이지 주소" required>
         </div>
 
         <div class="row">
           <label class="q">■ 구매 검색 할 키워드</label>
-          <input id="keywords" class="input" type="text" placeholder="예: 재생크림, 저자극 크림, ...">
+          <input id="keywords" class="input" type="text" placeholder="예: 재생크림, 저자극 크림, ..." required>
         </div>
 
         <div class="row">
           <label class="q">■ 총 진행건수 / 일 진행건수</label>
           <span class="hint">[작성 예시] 총 50 / 일 5 → 하루 5건씩 10일 진행. 택배 수령 후 10일 이내 리뷰 작성. 플랫폼별 일정은 상단 안내 참고.</span>
           <div class="grid-2">
-            <input id="totalCnt" class="input" type="number" min="2" placeholder="총 진행건수 (최소 2)">
-            <input id="dailyCnt" class="input" type="number" min="1" placeholder="일 진행건수">
+            <input id="totalCnt" class="input" type="number" min="2" placeholder="총 진행건수 (최소 2)" required>
+            <input id="dailyCnt" class="input" type="number" min="1" placeholder="일 진행건수" required>
           </div>
         </div>
 
         <div class="row">
           <label class="q">■ 옵션별 리뷰 종류</label>
           <span class="hint">[예시] 옵션: 그레이 / 별점 5건, 텍스트 3건, 포토 10건 — 리뷰종류: 별점(구매확정) / 텍스트(별점+텍스트) / 포토(별점+텍스트+포토)</span>
-          <textarea class="input" id="optPlan" placeholder="옵션별로 수량과 리뷰종류를 적어주세요"></textarea>
+          <textarea class="input" id="optPlan" placeholder="옵션별로 수량과 리뷰종류를 적어주세요" required></textarea>
         </div>
 
         <div class="row">
@@ -181,9 +190,9 @@
           <span class="hint">* 상품값 입금 대행이란? 작업자가 제품 선결제 후 제품값을 저희에게 주시면 저희가 작업자들에게 전달하는 방식입니다.</span>
           <div class="table-like">
             <header><div>항목</div><div>신청(Y)</div><div>미신청(N)</div></header>
-            <div class="row"><div>제품 실제 배송 여부</div><div><input type="checkbox" name="shipY"></div><div><input type="checkbox" name="shipN"></div></div>
-            <div class="row"><div>상품값 입금 대행</div><div><input type="checkbox" name="prepayY"></div><div><input type="checkbox" name="prepayN"></div></div>
-            <div class="row"><div>택배 대행 여부(+3,000)</div><div><input type="checkbox" name="courierY"></div><div><input type="checkbox" name="courierN"></div></div>
+            <div class="row"><div>제품 실제 배송 여부</div><div><label class="inline"><input type="radio" name="ship" value="Y" required> Y</label></div><div><label class="inline"><input type="radio" name="ship" value="N"> N</label></div></div>
+            <div class="row"><div>상품값 입금 대행</div><div><label class="inline"><input type="radio" name="prepay" value="Y" required> Y</label></div><div><label class="inline"><input type="radio" name="prepay" value="N"> N</label></div></div>
+            <div class="row"><div>택배 대행 여부(+3,000)</div><div><label class="inline"><input type="radio" name="courier" value="Y" required> Y</label></div><div><label class="inline"><input type="radio" name="courier" value="N"> N</label></div></div>
           </div>
         </div>
 
@@ -192,15 +201,11 @@
           <span class="hint">세금계산서 및 현금영수증 발행 안내 — 진행비·택배비·상품값 모두 세금계산서 발행 가능(부가세 10% 추가). 상품값 계산서: {상품값 + (상품값 × 수수료 10%)} + 부가세 10%.</span>
           <div class="table-like">
             <header><div>항목</div><div>신청(Y)</div><div>미신청(N)</div></header>
-            <div class="row"><div>작업비/택배비</div><div><input type="checkbox" name="billWorkY"></div><div><input type="checkbox" name="billWorkN"></div></div>
-            <div class="row"><div>상품금액 <span class="hint">(수수료 10% 추가 발생)</span></div><div><input type="checkbox" name="billProdY"></div><div><input type="checkbox" name="billProdN"></div></div>
+            <div class="row"><div>작업비/택배비</div><div><label class="inline"><input type="radio" name="billWork" value="Y" required> Y</label></div><div><label class="inline"><input type="radio" name="billWork" value="N"> N</label></div></div>
+            <div class="row"><div>상품금액 <span class="hint">(수수료 10% 추가 발생)</span></div><div><label class="inline"><input type="radio" name="billProd" value="Y" required> Y</label></div><div><label class="inline"><input type="radio" name="billProd" value="N"> N</label></div></div>
           </div>
         </div>
 
-        <div class="row">
-          <label class="q">■ 기타 요청사항</label>
-          <textarea id="etcNote" class="input" placeholder="추가로 남기실 내용을 적어주세요"></textarea>
-        </div>
 
         <div class="right">
           <button type="submit" class="btn" id="rfSubmit">임시 저장</button>
