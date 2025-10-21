@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WAY PROJECT X 임반장</title>
+  <style>
+    :root{ --brand:#5086a7; --brand-accent:#3c6f8b; --accent:#18d1a1; --bg:#f7f8fc; --text:#222; --panel:#ffffff; --border:#e7ecf2; }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Noto Sans KR,Helvetica,Arial,sans-serif}
+    a{color:inherit}
+    .container{max-width:960px;margin:0 auto;padding:20px}
+    .header{background:var(--brand);color:#fff;}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+    .brand{font-weight:900;letter-spacing:.2px;font-size:24px}
+    .header-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .admin-btn{ display:inline-flex;align-items:center;gap:8px; padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12); color:#fff;text-decoration:none;transition:filter .2s ease;font-size:14px;font-weight:800 }
+    .admin-btn:hover{filter:brightness(1.1)}
+    .card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 6px 18px rgba(0,0,0,.06);margin:20px auto}
+    h1{font-size:24px;margin:0 0 8px;color:var(--brand)}
+    p{line-height:1.8;margin:0 0 10px}
+    .divider{height:1px;background:var(--border);margin:18px 0}
+    .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;align-items:center}
+    .btn{ display:inline-block;text-decoration:none;padding:12px 16px;border-radius:10px; font-weight:800;background:var(--brand);color:#fff;transition:transform .08s ease,opacity .2s ease;white-space:nowrap }
+    .btn.secondary{background:var(--accent);color:#073b2f}
+    .btn.ghost{background:#eef2f7;color:#283848}
+    .pipe{opacity:.5;margin:0 8px}
+    .footer{font-size:13px;color:#666;text-align:center;padding:24px}
+    @media (max-width:640px){ .header-inner{flex-direction:column;align-items:flex-start} .pipe{display:none} .brand{font-size:22px} }
+
+    /* Admin layout */
+    .admin-wrap{display:none}
+    .admin-shell{display:grid;grid-template-columns:260px 1fr;gap:16px;padding:20px;max-width:1200px;margin:0 auto}
+    .side{background:var(--panel);border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.06);padding:14px;border:1px solid var(--border)}
+    .main{background:var(--panel);border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.06);padding:20px;border:1px solid var(--border)}
+    .side h3{font-size:14px;margin:12px 10px;color:#5a6c7d;letter-spacing:.4px;text-transform:uppercase}
+    .nav-group{margin:8px 0;border-top:1px dashed var(--border);padding-top:8px}
+    .nav-item{display:block;padding:10px 12px;border-radius:10px;color:#1f2d3d;text-decoration:none;font-weight:800}
+    .nav-item:hover{background:#f2f6fa}
+    .nav-sub{margin-left:10px}
+    .nav-sub a{display:block;font-weight:700;padding:8px 12px;border-radius:8px;color:#3b4b5a;text-decoration:none}
+    .nav-sub a:hover{background:#f6f9fc}
+    .empty-state{border:2px dashed var(--border);padding:24px;border-radius:12px;text-align:center;color:#5c6b7a}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6fb;color:#2f5369;font-size:12px;font-weight:800}
+    .badge.note{background:#fff6e6;color:#8a5a00}
+    .hidden{display:none !important}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+    .modal{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-width:420px;width:100%;padding:22px;border:1px solid var(--border)}
+    .modal h2{margin:0 0 12px;color:var(--brand);font-size:20px}
+    .input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:16px}
+    .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+    .error{color:#b22b2b;font-size:13px;margin-top:8px;min-height:18px}
+
+    /* Request Form */
+    .form{display:grid;gap:16px}
+    .form .row{display:grid;gap:10px}
+    .form .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:720px){.form .grid-2{grid-template-columns:1fr}}
+    label.q{display:block;font-weight:900;font-size:16px;color:#1f2d3d;margin-bottom:4px}
+    .hint{display:block;font-size:13px;color:#6a7a89;line-height:1.5}
+    .input, .select, textarea.input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:#fff}
+    textarea.input{min-height:110px;resize:vertical}
+    .muted{color:#6a7a89}
+    .inline{display:flex;align-items:center;gap:8px}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:2px 6px;border-radius:6px;background:#eef2f7;border:1px solid var(--border);color:#2f3e4d}
+    .table-like{width:100%;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .table-like header, .table-like .row{display:grid;grid-template-columns:1fr 120px 120px}
+    .table-like header{background:#f6f9fc;font-weight:800;color:#3b4b5a}
+    .table-like header div, .table-like .row div{padding:10px 12px;border-bottom:1px solid var(--border)}
+    .table-like .row:last-child div{border-bottom:none}
+    .right{display:flex;justify-content:flex-end;gap:10px}
+    .admin-table{width:100%;border-collapse:collapse;font-size:14px}
+    .admin-table th,.admin-table td{border:1px solid var(--border);padding:10px 8px;vertical-align:top}
+    .admin-table th{background:#f6f9fc;color:#2f3e4d;position:sticky;top:0}
+    .nowrap{white-space:nowrap}
+    .scroll-x{overflow:auto}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner container">
+      <div class="brand">WAY PROJECT X 임반장</div>
+      <div class="header-actions">
+        <a id="mainTrigger" class="admin-btn" href="#" aria-label="MAIN">MAIN</a>
+        <a id="adminTrigger" class="admin-btn" href="#" aria-label="관리자 전환">관리자 전환</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Public landing -->
+  <main class="container" id="publicLanding">
+    <section class="card">
+      <h1>리뷰로 시작해 브랜드를 확산시키는 프로젝트</h1>
+      <p>WAY PROJECT는 리뷰 마케팅을 중심으로 브랜드의 신뢰를 설계하는 마케팅 전문 실행사입니다.</p>
+      <p>온라인 시장에서 제품의 첫인상은 곧 리뷰로 결정됩니다.</p>
+      <p>리뷰를 단순한 후기 이상의 전략적 자산으로 바라보며</p>
+      <p>리뷰 기획부터 실행, 품질관리까지 전 과정을 체계적으로 관리하는 통합 리뷰 마케팅 시스템을 제공합니다.</p>
+
+      <div class="divider"></div>
+
+      <div class="btn-row" style="margin-top:14px">
+        <a class="btn" href="assets/company-profile.pdf" download>소개서 다운로드하기</a>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="btn-row" aria-label="바로가기">
+        <a class="btn secondary" href="https://docs.google.com/document/d/10zDa-0fJbDmcMLAB6iCvuULxfRvOYl18FbUlo_ApNDE/edit?usp=drive_link" target="_blank" rel="noopener">안내사항 바로가기</a>
+        <span class="pipe">|</span>
+        <a class="btn" id="openRequestForm" href="#">작업요청서 바로가기</a>
+      </div>
+    </section>
+
+    <!-- Request Form (SPA) -->
+    <section id="requestForm" class="card hidden" aria-labelledby="rfTitle">
+      <div class="right"><button class="btn ghost" id="rfBack" type="button">← 메인으로</button></div>
+      <h2 id="rfTitle" style="margin:0 0 8px;color:var(--brand)">작업요청서</h2>
+      <p class="muted" style="margin:0 0 14px">간단히 작성해 주시면 진행 담당자가 확인 후 안내드립니다.</p>
+
+      <!-- 상단 인삿말/소개 -->
+      <div class="empty-state" style="text-align:left">
+        <span class="badge note">안내</span>
+        <p style="margin:10px 0 0">안녕하세요 WAY PROJECT 입니다. 아래 항목을 작성해 주시면 일정과 단가를 빠르게 안내드리겠습니다.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <form class="form" id="rfForm" onsubmit="return false">
+        <!-- 업체명 + ID 조회 -->
+        <div class="row">
+          <label class="q">■ 업체명</label>
+          <div class="grid-2">
+            <input id="companyName" class="input" type="text" placeholder="예: 웨이프로젝트" required>
+            <div class="inline">
+              <button type="button" class="btn" id="idLookup">ID 조회</button>
+              <span class="kbd" id="idOutput">ID 미발급</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="q">■ 사업자 번호</label>
+          <input id="bizNo" class="input" type="text" placeholder="예: 123-45-67890">
+        </div>
+
+        <div class="row">
+          <label class="q">■ 카톡 or 번호</label>
+          <span class="hint">카카오톡 아이디, 혹은 전화번호로 카카오톡 친구 추가를 위해 꼭 카카오톡 설정을 변경해주세요!</span>
+          <input id="contact" class="input" type="text" placeholder="예: @wayproject 또는 010-1234-5678">
+        </div>
+
+        <div class="row">
+          <label class="q">■ 진행할 제품 URL</label>
+          <input id="productUrl" class="input" type="url" placeholder="상품 상세 페이지 주소">
+        </div>
+
+        <div class="row">
+          <label class="q">■ 구매 검색 할 키워드</label>
+          <input id="keywords" class="input" type="text" placeholder="예: 재생크림, 저자극 크림, ...">
+        </div>
+
+        <div class="row">
+          <label class="q">■ 총 진행건수 / 일 진행건수</label>
+          <span class="hint">[작성 예시] 총 50 / 일 5 → 하루 5건씩 10일 진행. 택배 수령 후 10일 이내 리뷰 작성. 플랫폼별 일정은 상단 안내 참고.</span>
+          <div class="grid-2">
+            <input id="totalCnt" class="input" type="number" min="2" placeholder="총 진행건수 (최소 2)">
+            <input id="dailyCnt" class="input" type="number" min="1" placeholder="일 진행건수">
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="q">■ 옵션별 리뷰 종류</label>
+          <span class="hint">[예시] 옵션: 그레이 / 별점 5건, 텍스트 3건, 포토 10건 — 리뷰종류: 별점(구매확정) / 텍스트(별점+텍스트) / 포토(별점+텍스트+포토)</span>
+          <textarea class="input" id="optPlan" placeholder="옵션별로 수량과 리뷰종류를 적어주세요"></textarea>
+        </div>
+
+        <div class="row">
+          <label class="q">■ 기타 사항</label>
+          <span class="hint">* 상품값 입금 대행이란? 작업자가 제품 선결제 후 제품값을 저희에게 주시면 저희가 작업자들에게 전달하는 방식입니다.</span>
+          <div class="table-like">
+            <header><div>항목</div><div>신청(Y)</div><div>미신청(N)</div></header>
+            <div class="row"><div>제품 실제 배송 여부</div><div><input type="checkbox" name="shipY"></div><div><input type="checkbox" name="shipN"></div></div>
+            <div class="row"><div>상품값 입금 대행</div><div><input type="checkbox" name="prepayY"></div><div><input type="checkbox" name="prepayN"></div></div>
+            <div class="row"><div>택배 대행 여부(+3,000)</div><div><input type="checkbox" name="courierY"></div><div><input type="checkbox" name="courierN"></div></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="q">■ 계산서 발행</label>
+          <span class="hint">세금계산서 및 현금영수증 발행 안내 — 진행비·택배비·상품값 모두 세금계산서 발행 가능(부가세 10% 추가). 상품값 계산서: {상품값 + (상품값 × 수수료 10%)} + 부가세 10%.</span>
+          <div class="table-like">
+            <header><div>항목</div><div>신청(Y)</div><div>미신청(N)</div></header>
+            <div class="row"><div>작업비/택배비</div><div><input type="checkbox" name="billWorkY"></div><div><input type="checkbox" name="billWorkN"></div></div>
+            <div class="row"><div>상품금액 <span class="hint">(수수료 10% 추가 발생)</span></div><div><input type="checkbox" name="billProdY"></div><div><input type="checkbox" name="billProdN"></div></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="q">■ 기타 요청사항</label>
+          <textarea id="etcNote" class="input" placeholder="추가로 남기실 내용을 적어주세요"></textarea>
+        </div>
+
+        <div class="right">
+          <button type="submit" class="btn" id="rfSubmit">임시 저장</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Admin area -->
+  <div id="adminWrap" class="admin-wrap">
+    <div class="admin-shell">
+      <aside class="side" aria-label="사이드 내비게이션">
+        <div class="nav-group">
+          <a class="nav-item" href="#" data-section="home">HOME</a>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-item" href="#" data-section="req">작업요청서 관리</a>
+          <div class="nav-sub">
+            <a href="#" data-section="req-new">ㄴ 신규요청건</a>
+            <a href="#" data-section="req-accepted">ㄴ 접수 완료건</a>
+            <a href="#" data-section="req-all">ㄴ 전체요청건</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-item" href="#" data-section="vendor">VENDOR관리</a>
+          <div class="nav-sub">
+            <a href="#" data-section="vendor-list">ㄴ LIST</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-item" href="#" data-section="settle">정산관리</a>
+          <div class="nav-sub">
+            <a href="#" data-section="rate">ㄴ 적용단가</a>
+            <a href="#" data-section="settle-monthly">ㄴ 월별 정산 LIST</a>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main" id="adminMain" aria-live="polite">
+        <h2 style="margin:0 0 8px;color:var(--brand)">관리자 초기 화면</h2>
+        <p style="margin:0 0 16px;color:#4b5b6b">좌측 메뉴에서 항목을 선택하면 이 영역에 내용이 표시됩니다.</p>
+        <div class="empty-state">
+          <div class="badge">대시보드 준비됨</div>
+          <p style="margin-top:10px">신규요청건, VENDOR LIST, 월별 정산 등 세부 화면은 이후 단계에서 연결합니다.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Password modal -->
+  <div id="pwModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <div class="modal">
+      <h2 id="pwTitle">관리자 전환</h2>
+      <p style="margin:0 0 6px">비밀번호를 입력해 주세요.</p>
+      <input id="pwInput" class="input" type="password" placeholder="비밀번호" />
+      <div id="pwError" class="error"></div>
+      <div class="actions">
+        <button class="btn ghost" id="pwCancel" type="button">취소</button>
+        <button class="btn" id="pwOK" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"> © 2025 WAY PROJECT X 임반장. All Rights Reserved. </footer>
+
+  <script>
+    const ADMIN_PASS = "vendor0830";
+    const adminWrap = document.getElementById("adminWrap");
+    const publicLanding = document.getElementById("publicLanding");
+    const adminTrigger = document.getElementById("adminTrigger");
+    const mainTrigger = document.getElementById("mainTrigger");
+
+    // Request form elements
+    const openRequestFormBtn = document.getElementById("openRequestForm");
+    const requestForm = document.getElementById("requestForm");
+    const rfBack = document.getElementById("rfBack");
+    const idLookupBtn = document.getElementById("idLookup");
+    const idOutput = document.getElementById("idOutput");
+    const companyNameInput = document.getElementById("companyName");
+
+    const modal = document.getElementById("pwModal");
+    const pwInput = document.getElementById("pwInput");
+    const pwOK = document.getElementById("pwOK");
+    const pwCancel = document.getElementById("pwCancel");
+    const pwError = document.getElementById("pwError");
+
+    function openModal(){ modal.style.display = "flex"; pwError.textContent = ""; pwInput.value = ""; setTimeout(()=> pwInput.focus(), 50); }
+    function closeModal(){ modal.style.display = "none"; }
+
+    function showAdminHome(){
+      const main = document.getElementById("adminMain");
+      main.innerHTML = `
+        <h2 style="margin:0 0 8px;color:var(--brand)">관리자 초기 화면</h2>
+        <p style="margin:0 0 16px;color:#4b5b6b">좌측 메뉴에서 항목을 선택하면 이 영역에 내용이 표시됩니다.</p>
+        <div class="empty-state">
+          <div class="badge">대시보드 준비됨</div>
+          <p style="margin-top:10px">신규요청건, VENDOR LIST, 월별 정산 등 세부 화면은 이후 단계에서 연결합니다.</p>
+        </div>`;
+    }
+
+    function goAdmin(){
+      publicLanding.classList.add("hidden");
+      adminWrap.style.display = "block";
+      showAdminHome();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function goMain(){
+      sessionStorage.removeItem("wp_is_admin");
+      adminWrap.style.display = "none";
+      requestForm?.classList.add("hidden");
+      publicLanding.classList.remove("hidden");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function handleOK(){
+      const val = pwInput.value.trim();
+      if(val === ADMIN_PASS){ sessionStorage.setItem("wp_is_admin","1"); closeModal(); goAdmin(); }
+      else { pwError.textContent = "비밀번호가 올바르지 않습니다."; }
+    }
+
+    adminTrigger.addEventListener("click", (e)=>{ e.preventDefault(); if(sessionStorage.getItem("wp_is_admin")==="1"){ goAdmin(); } else{ openModal(); } });
+    mainTrigger.addEventListener("click", (e)=>{ e.preventDefault(); goMain(); });
+    pwOK.addEventListener("click", handleOK);
+    pwCancel.addEventListener("click", closeModal);
+    pwInput.addEventListener("keydown", e=>{ if(e.key==="Enter") handleOK(); });
+
+    // SPA: Request Form navigation
+    function goRequestForm(){ publicLanding.classList.add("hidden"); requestForm.classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
+    openRequestFormBtn?.addEventListener("click", e=>{ e.preventDefault(); goRequestForm(); });
+    rfBack?.addEventListener("click", ()=>{ goMain(); });
+
+    // Deterministic ID generator AA00 with collision handling
+    function stableIdForName(name){
+      const n = (name||"").trim().toUpperCase();
+      if(!n) return null;
+      const mapNameToCode = JSON.parse(localStorage.getItem("wp_name_to_code")||"{}");
+      const mapCodeToName = JSON.parse(localStorage.getItem("wp_code_to_name")||"{}");
+      if(mapNameToCode[n]) return mapNameToCode[n];
+      // djb2 hash
+      let h=5381; for(let i=0;i<n.length;i++){ h=((h<<5)+h)+n.charCodeAt(i); h|=0; }
+      const A=26;
+      function codeFromSeed(seed){
+        const a = String.fromCharCode(65 + ((seed>>>0) % A));
+        const b = String.fromCharCode(65 + (Math.floor(seed/A) % A));
+        const d = (Math.floor(seed/(A*A)) % 100);
+        return a + b + ("0"+d).slice(-2);
+      }
+      let seed = Math.abs(h);
+      let code = codeFromSeed(seed);
+      while(mapCodeToName[code] && mapCodeToName[code]!==n){ seed++; code = codeFromSeed(seed); }
+      mapNameToCode[n] = code; mapCodeToName[code] = n;
+      localStorage.setItem("wp_name_to_code", JSON.stringify(mapNameToCode));
+      localStorage.setItem("wp_code_to_name", JSON.stringify(mapCodeToName));
+      return code;
+    }
+
+    idLookupBtn?.addEventListener("click", ()=>{
+      const name = companyNameInput?.value||"";
+      const code = stableIdForName(name);
+      idOutput.textContent = code ? code : "ID 미발급";
+    });
+
+    // Nav content placeholder
+    const main = document.getElementById("adminMain");
+    document.querySelectorAll("[data-section]").forEach(a=>{
+      a.addEventListener("click", e=>{
+        e.preventDefault();
+        const target = e.currentTarget.getAttribute("data-section");
+        if(target === "home"){ showAdminHome(); return; }
+        const titles = {
+          "req":"작업요청서 관리",
+          "req-new":"신규요청건",
+          "req-accepted":"접수 완료건",
+          "req-all":"전체요청건",
+          "vendor":"VENDOR관리",
+          "vendor-list":"VENDOR LIST",
+          "settle":"정산관리",
+          "rate":"적용단가",
+          "settle-monthly":"월별 정산 LIST"
+        };
+        main.innerHTML = `<h2 style="margin:0 0 8px;color:var(--brand)">${titles[target]||"관리자"}</h2>
+          <p style="margin:0 0 16px;color:#4b5b6b">이 화면은 이후 단계에서 데이터와 연결됩니다.</p>
+          <div class="empty-state"><div class="badge">플레이스홀더</div><p style="margin-top:10px">구조만 먼저 세팅했습니다.</p></div>`;
+      });
+    });
+
+    if(sessionStorage.getItem("wp_is_admin")==="1"){ goAdmin(); }
+  </script>
+</body>
+</html>
